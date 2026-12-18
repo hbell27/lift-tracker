@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+.scratch/
+docs/adr/
+docs/agents/
+AGENTS.md
+GLOSSARY.md
