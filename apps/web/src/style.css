@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+body {
+  background: #f5f6f8;
+  color: #152035;
+  font-family: Inter, system-ui, sans-serif;
+}
+.blueprint {
+  background-color: #173bbe;
+  background-image:
+    linear-gradient(#ffffff12 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff12 1px, transparent 1px);
+  background-position: center;
+  background-size: 24px 24px;
+}

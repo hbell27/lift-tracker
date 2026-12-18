@@ -1,0 +1,33 @@
+{
+  "name": "@lift-tracker/root",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "build:shared": "pnpm --filter \"./packages/*\" -r build",
+    "dev": "pnpm build:shared && pnpm -r --parallel dev",
+    "dev:web": "pnpm build:shared && pnpm --filter @lift-tracker/web dev",
+    "dev:api": "pnpm build:shared && pnpm --filter @lift-tracker/api dev",
+    "build": "pnpm -r build",
+    "start": "node apps/api/dist/main.js",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "pnpm -r exec tsc --noEmit && tsc --noEmit",
+    "format": "prettier --write .",
+    "check": "prettier --check . && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2",
+    "typescript": "6.0.3"
+  }
+}
