@@ -10,6 +10,7 @@ export default defineConfig({
     url: baseURL + "/api/v1/health",
     env: {
       PORT: "4317",
+      WEIGHT_UNIT: "kg",
       DATABASE_PATH: ".data/test-" + randomUUID() + ".sqlite",
       LOG_LEVEL: "silent",
     },

@@ -50,6 +50,9 @@ importers:
       '@lift-tracker/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@lift-tracker/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       better-sqlite3:
         specifier: 13.2.0
         version: 13.2.0
