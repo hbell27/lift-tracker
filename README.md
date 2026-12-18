@@ -1,2 +1,49 @@
-# lift-tracker
-Data-driven weightlifting tracker and note-taking app
+# Lift Tracker
+
+The desktop app currently checks the connection between a React page, a local Fastify API and SQLite. A green status means a live query succeeded. Exercise tracking is planned for a later change.
+
+## Run locally
+
+Use Node.js 26.15.1 (see `.node-version`) and pnpm 11.25.0. Run commands from the repository root. Installation requires network access. The application can run offline afterward.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [Lift Tracker](http://127.0.0.1:5173). Vite proxies `/api` to Fastify. For separate terminals use `pnpm dev:api` and `pnpm dev:web`. The combined command also watches both shared packages.
+
+- [Health](http://127.0.0.1:3000/api/v1/health) returns `{"status":"ok"}` on success or HTTP 503 when the database query fails. Use **Check again** or **Retry** to refresh.
+- [API documentation](http://127.0.0.1:3000/docs) is generated from Zod route schemas and available only during development.
+
+For production, stop development servers, run `pnpm build`, then `pnpm start`. Open [the built app](http://127.0.0.1:3000). Fastify serves both the SPA and API on loopback. Keep the workspace, dependencies, build output and `apps/api/migrations` together. Use Ctrl+C to stop.
+
+## Configuration and local data
+
+No configuration is required. Set environment variables or copy `.env.example` to `.env` at the root. Restart servers after changes. Process variables take precedence.
+
+| Variable        | Default         | Purpose                                                      |
+| --------------- | --------------- | ------------------------------------------------------------ |
+| `PORT`          | `3000`          | Fastify port and Vite proxy target. Keep 5173 free for Vite. |
+| `LOG_LEVEL`     | `info`          | Pino level from trace through fatal, or silent               |
+| `DATABASE_PATH` | Depends on mode | Absolute path or file relative to the repository root        |
+
+Development uses `.data/development.sqlite`. Production uses `lift-tracker/lift-tracker.sqlite` under the current user's application data directory (Windows `%LOCALAPPDATA%`, macOS `~/Library/Application Support`, Linux `$XDG_DATA_HOME` or `~/.local/share`). A path override applies to **both** modes. Avoid pointing development at a real archive.
+
+## Migrations and recovery
+
+The API enables foreign keys and applies consecutive [SQL files](apps/api/migrations/README.md) before listening. There are no product tables yet. We use `@blackglory/better-sqlite3-migrations` because it executes SQL with the existing connection and tracks progress via SQLite's `user_version` without an ORM. A surrounding transaction rolls back the entire pending batch. Startup refuses newer schemas.
+
+Before upgrading an existing file, the API creates a SQLite backup in `<database-path>.backups/`. A failed backup or migration stops startup. These local snapshots protect upgrades only.
+
+1. Stop all instances. Preserve the database, its sidecars and backups together.
+2. Correct the underlying error (permissions, disk space or incompatible application version). After a rollback, retry with the original file first.
+3. If recovery is necessary, copy a completed pre-upgrade `.sqlite` snapshot to a new filename in a clean directory. Ignore `.partial` files. Set `DATABASE_PATH` to the copy and start a compatible build. Verify the recovered contents before switching over permanently.
+
+## Development checks
+
+- `pnpm check` runs the formatting check, lint, type checking, Vitest and build. GitHub Actions runs it on pull requests and pushes to main.
+- Run `pnpm format`, `pnpm lint`, `pnpm typecheck` or `pnpm test` individually as needed.
+- Run `pnpm exec playwright install chromium --only-shell` once, then `pnpm test:e2e`. Playwright builds the app and starts an isolated production server on port 4317. Tests override any configured database path.
+
+The workspace exposes shared schemas through `@lift-tracker/contracts` and reserves `@lift-tracker/domain` for shared rules. See the [architecture decisions](docs/adr/) for context.
