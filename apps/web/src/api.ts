@@ -5,6 +5,7 @@ export class ApiError extends Error {
   constructor(
     readonly code: string,
     message: string,
+    readonly confirmDate?: string,
   ) {
     super(message);
   }
@@ -25,7 +26,7 @@ export async function request<T>(
   const data: unknown = await response.json();
   if (!response.ok) {
     const { error } = errorSchema.parse(data);
-    throw new ApiError(error.code, error.message);
+    throw new ApiError(error.code, error.message, error.confirmDate);
   }
   return schema.parse(data);
 }

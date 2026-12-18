@@ -10,7 +10,7 @@ test("production page uses only local resources and recovers after a failed chec
     external.push(route.request().url());
     return route.abort();
   });
-  await page.goto("/");
+  await page.goto("/status");
   await expect(page.getByRole("heading")).toHaveText("All systems ready");
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
   await page.route("**/api/v1/health", (route) => route.abort(), { times: 1 });
