@@ -10,6 +10,7 @@ import {
 import { errorSchema, healthSchema, type ErrorResponse } from "@lift-tracker/contracts";
 import type Database from "better-sqlite3";
 import { root, type Config } from "./config.js";
+import { splitRoutes } from "./splits/routes.js";
 import { exerciseRoutes } from "./exercises/routes.js";
 
 function problem(code: string, message: string): ErrorResponse {
@@ -95,5 +96,6 @@ export async function createServer(config: Config, db: Database.Database) {
     },
   );
   await app.register(exerciseRoutes, { prefix: "/api/v1/exercises", db, unit: config.unit });
+  await app.register(splitRoutes, { prefix: "/api/v1/splits", db });
   return app;
 }
