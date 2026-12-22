@@ -60,7 +60,7 @@ function NewExercise({ onSelect }: { onSelect: (id: string) => void }) {
   );
 }
 
-function ExercisePanel({ exercise }: { exercise: Exercise }) {
+export function ExercisePanel({ exercise }: { exercise: Exercise }) {
   const { id, name } = exercise;
   const history = useQuery({
     queryKey: ["history", id],
@@ -130,19 +130,6 @@ export function Archive() {
     exercises.data?.find((e) => e.id === params.get("exercise")) ?? exercises.data?.[0];
   return (
     <>
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-9">
-          <a href="/" className="flex items-center gap-3 text-xl font-extrabold tracking-tight">
-            <span className="grid size-10 place-items-center rounded-xl bg-blue-700 text-white">
-              <Barbell width={32} />
-            </span>
-            Lift Tracker
-          </a>
-          <a className="text-sm font-medium text-slate-600 hover:underline" href="/status">
-            System status ↗
-          </a>
-        </div>
-      </header>
       <main className="mx-auto max-w-6xl px-5 py-9 sm:px-9 sm:py-14">
         {exercises.isPending ? (
           <p role="status">Loading exercises…</p>
