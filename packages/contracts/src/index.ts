@@ -41,7 +41,7 @@ export const splitStateSchema = z.object({
         z.object({
           id: z.uuid(),
           name: z.string().nullable(),
-          placements: z.array(z.never()),
+          placements: z.array(z.object({ id: z.uuid(), exerciseId: z.uuid() })),
         }),
       ),
     }),
@@ -50,6 +50,15 @@ export const splitStateSchema = z.object({
 export const splitChangeSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("create"), name: z.string().trim() }),
   z.strictObject({ action: z.literal("rename"), id: z.uuid(), name: z.string().trim() }),
+  z.strictObject({ action: z.literal("duplicate"), id: z.uuid() }),
+  z.strictObject({ action: z.literal("delete"), id: z.uuid(), nextId: z.uuid().nullable() }),
+  z.strictObject({
+    action: z.literal("place"),
+    id: z.uuid().nullable(),
+    exercise: z.union([newExerciseSchema, z.strictObject({ id: z.uuid() })]),
+  }),
+  z.strictObject({ action: z.literal("remove"), id: z.uuid(), placementId: z.uuid() }),
+  z.strictObject({ action: z.literal("reorder"), id: z.uuid(), order: z.array(z.uuid()) }),
   z.strictObject({ action: z.literal("select"), id: z.uuid() }),
 ]);
 export type SplitChange = z.infer<typeof splitChangeSchema>;

@@ -3,11 +3,19 @@ import { randomUUID } from "node:crypto";
 import type { Exercise, Submission } from "@lift-tracker/contracts";
 import { displayWeight, storedWeight, type WeightUnit } from "@lift-tracker/domain";
 
+export function createExercise(db: Database.Database, name: string) {
+  const id = randomUUID();
+  const result = db
+    .prepare(
+      "INSERT INTO exercises (id,name,name_key) VALUES (?,?,?) ON CONFLICT(name_key) DO NOTHING",
+    )
+    .run(id, name, name.normalize("NFC").toLowerCase());
+  return result.changes ? { id, name } : null;
+}
+
 export function archive(db: Database.Database, unit: WeightUnit) {
   const exercises = db.prepare<[], Exercise>("SELECT id,name FROM exercises ORDER BY name_key");
-  const insert = db.prepare(
-    "INSERT INTO exercises (id,name,name_key) VALUES (?,?,?) ON CONFLICT(name_key) DO NOTHING",
-  );
+
   const exists = db.prepare("SELECT 1 FROM exercises WHERE id=?");
   const sameDay = db.prepare(
     "SELECT 1 FROM lift_entries WHERE exercise_id=? AND performance_date=?",
@@ -24,10 +32,7 @@ export function archive(db: Database.Database, unit: WeightUnit) {
   return {
     list: () => exercises.all(),
     create(name: string) {
-      const id = randomUUID();
-      return insert.run(id, name, name.normalize("NFC").toLowerCase()).changes
-        ? { id, name }
-        : null;
+      return createExercise(db, name);
     },
     history(id: string) {
       if (!exists.get(id)) return null;

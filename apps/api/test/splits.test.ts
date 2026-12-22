@@ -74,3 +74,54 @@ it("skips taken names, rejects collisions and switches only to known Splits", as
   await call({ action: "rename", id: second, name: "Lower" });
   expect((await call()).currentId).toBe(first);
 });
+
+it("places an Exercise inline on first edit and reorders and removes repeated placements by ID atomically", async () => {
+  const call = await setup();
+  await call({ action: "place", id: null, exercise: { id: randomUUID() } }, 404);
+  expect(await call()).toEqual({ currentId: null, splits: [] });
+  const first = await call({ action: "place", id: null, exercise: { name: "Bench Press" } });
+  const id = first.currentId;
+  expect(first.splits).toHaveLength(1);
+  expect(first.splits[0].name).toBe("Unnamed 1");
+  const rows = async () => (await call()).splits[0].days[0].placements;
+  const [a] = await rows();
+  expect(await call(undefined, 200, "exercises")).toEqual([
+    { id: a.exerciseId, name: "Bench Press" },
+  ]);
+  await call({ action: "place", id, exercise: { id: a.exerciseId } });
+  const [, b] = await rows();
+  expect(b.exerciseId).toBe(a.exerciseId);
+  expect(b.id).not.toBe(a.id);
+  for (const order of [[a.id], [a.id, a.id], [b.id, randomUUID()]]) {
+    await call({ action: "reorder", id, order }, 400);
+    expect(await rows()).toEqual([a, b]);
+  }
+  await call({ action: "reorder", id, order: [b.id, a.id] });
+  expect(await rows()).toEqual([b, a]);
+  await call({ action: "remove", id, placementId: a.id });
+  expect(await rows()).toEqual([b]);
+});
+
+it("duplicates independent days and rows, preserves shared history and replaces or clears the Current Split on deletion", async () => {
+  const call = await setup();
+  const original = await call({ action: "place", id: null, exercise: { name: "Row" } });
+  const id = original.currentId;
+  const day = original.splits[0].days[0];
+  const row = day.placements[0];
+  const path = "exercises/" + row.exerciseId + "/entries";
+  const entry = await call({ sets: 2, reps: 6, weight: 40 }, 201, path);
+  const copy = await call({ action: "duplicate", id });
+  expect(copy.currentId).not.toBe(id);
+  const other = copy.splits[1].days[0];
+  expect(other.id).not.toBe(day.id);
+  expect(other.placements[0].id).not.toBe(row.id);
+  expect(other.placements[0].exerciseId).toBe(row.exerciseId);
+  await call({ action: "remove", id, placementId: other.placements[0].id }, 404);
+  await call({ action: "select", id });
+  await call({ action: "delete", id, nextId: randomUUID() }, 404);
+  await call({ action: "delete", id, nextId: copy.currentId });
+  expect(await call()).toEqual({ currentId: copy.currentId, splits: [copy.splits[1]] });
+  await call({ action: "delete", id: copy.currentId, nextId: null });
+  expect(await call()).toEqual({ currentId: null, splits: [] });
+  expect((await call(undefined, 200, path)).entries).toEqual([entry]);
+});
