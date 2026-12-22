@@ -5,7 +5,7 @@ A lifter keeps a history of their performance on each exercise across training r
 ## Language
 
 **Exercise**:
-A movement a lifter tracks over time. The same **Exercise** has one history across all **Splits** and **Split Days**.
+A movement a lifter tracks over time. Its identity and history persist across renames, **Splits** and **Split Days**.
 
 **Split**:
 A training routine with one or more **Split Days** that a lifter can save and reuse.
@@ -21,6 +21,9 @@ _Avoid_: Calendar date, workout session
 
 **Exercise Placement**:
 One occurrence of an **Exercise** on a **Split Day**, with its own position and **Draft**. The same **Exercise** can have several placements on the same day.
+
+**Logged today**:
+An indication that the lifter used **Log** on this **Exercise Placement** today, even if the resulting **Lift Entry** later changed or was deleted.
 
 **Draft**:
 The editable sets, reps per set, and weight retained for one **Exercise Placement** between workouts.
