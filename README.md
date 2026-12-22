@@ -6,7 +6,7 @@ Create an exercise and log sets, reps and weight from your browser. A local Fast
 
 1. Add an exercise or choose one from the list. Names must be unique after trimming and ignoring case.
 2. Enter positive whole numbers for sets and reps. Weight may be zero and accepts up to three decimal places.
-3. Select **Submit lift**. The server uses today's local date. If this exercise already has an entry today, confirm to add another or cancel to keep the form unchanged.
+3. **Log** the lift using the button currently labeled **Submit lift**. The server uses today's local date. If this exercise already has an entry today, confirm to add another or cancel to keep the form unchanged.
 
 Typing alone never saves history. Changing exercises or reloading discards unsaved form values. Entries cannot yet be edited or deleted.
 
