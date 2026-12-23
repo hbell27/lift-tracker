@@ -105,3 +105,30 @@ test("dismisses deletion when another tab changes the current split", async ({
   await expect(page.getByLabel("Split name")).toHaveValue("Upper");
   await expect(dialog).toBeHidden();
 });
+
+test("repeated placements share history but have separate lift forms", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "New split" }).click();
+  const search = page.getByLabel("Find exercise");
+  await search.fill("Cable row");
+  await page.getByRole("button", { name: "Create and add" }).click();
+  await expect(search).toHaveValue("");
+  await search.fill("Cable row");
+  await page.getByRole("button", { name: "Add Cable row" }).click();
+
+  const rows = page.getByRole("button", { name: "Cable row", exact: true });
+  await rows.first().click();
+  await page.getByLabel("Sets").fill("3");
+  await page.getByLabel("Reps").fill("8");
+  await page.getByLabel("Weight (kg)").fill("45");
+  await page.getByRole("button", { name: "Submit lift" }).click();
+  await expect(page.getByText("Entry saved.")).toBeVisible();
+  await expect(page.getByText("45 kg")).toBeVisible();
+
+  await rows.last().click();
+  await expect(page.getByLabel("Sets")).toHaveValue("");
+  await expect(page.getByLabel("Reps")).toHaveValue("");
+  await expect(page.getByLabel("Weight (kg)")).toHaveValue("");
+  await expect(page.getByText("Entry saved.")).toBeHidden();
+  await expect(page.getByText("45 kg")).toBeVisible();
+});

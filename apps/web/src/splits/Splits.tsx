@@ -279,7 +279,7 @@ export function Splits() {
           </div>
         </fieldset>
         {active ? (
-          <ExercisePanel key={active.id} exercise={active} />
+          <ExercisePanel key={selected} exercise={active} />
         ) : (
           <section className="blueprint rounded-2xl p-8 text-white">
             <h2 className="text-2xl font-bold">
