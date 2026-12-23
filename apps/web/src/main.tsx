@@ -1,11 +1,18 @@
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router";
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Status } from "./status";
 import { Archive } from "./archive/Archive";
 import { Barbell } from "./archive/Barbell";
 import { Splits } from "./splits/Splits";
 import "./style.css";
+
+function Home() {
+  const { search } = useLocation();
+  if (new URLSearchParams(search).has("exercise"))
+    return <Navigate replace to={{ pathname: "/exercises", search }} />;
+  return <Splits />;
+}
 
 // A browser offline event says nothing about the loopback API.
 const client = new QueryClient({
@@ -35,7 +42,7 @@ createRoot(document.getElementById("root")!).render(
         </div>
       </header>
       <Routes>
-        <Route path="/" element={<Splits />} />
+        <Route path="/" element={<Home />} />
         <Route path="/exercises" element={<Archive />} />
         <Route path="/status" element={<Status />} />
         <Route path="*" element={<a href="/">Return to Lift Tracker</a>} />

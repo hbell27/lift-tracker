@@ -39,3 +39,15 @@ test("logs only on submission and keeps history separate through cancellation, c
   await page.reload();
   await expect(rows).toHaveCount(2);
 });
+
+test("legacy exercise links open the selected exercise in the archive", async ({
+  page,
+  request,
+}) => {
+  const response = await request.post("/api/v1/exercises", { data: { name: "Reverse fly" } });
+  expect(response.ok()).toBeTruthy();
+  const { id } = await response.json();
+  await page.goto("/?exercise=" + id);
+  await expect(page).toHaveURL("/exercises?exercise=" + id);
+  await expect(page.getByRole("heading", { name: "Reverse fly" })).toBeVisible();
+});
