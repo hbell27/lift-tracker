@@ -33,3 +33,9 @@ body {
   background-position: center;
   background-size: 24px 24px;
 }
+.field {
+  @apply rounded-lg border border-slate-300 bg-white px-3 py-2.5;
+}
+.secondary {
+  @apply rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-semibold hover:bg-slate-50;
+}

@@ -7,9 +7,9 @@ test("logs only on submission and keeps history separate through cancellation, c
   await page.route("**/*", (route) =>
     new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort(),
   );
-  await page.goto("/");
+  await page.goto("/exercises");
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
-  for (const name of ["Squat", "Bench press"]) {
+  for (const name of ["Squat", "Overhead press"]) {
     await page.getByLabel("Exercise name").fill(name);
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
@@ -35,7 +35,19 @@ test("logs only on submission and keeps history separate through cancellation, c
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Squat" }).click();
   await expect(page.getByText(/No entries yet/)).toBeVisible();
-  await page.getByRole("button", { name: "Bench press" }).click();
+  await page.getByRole("button", { name: "Overhead press" }).click();
   await page.reload();
   await expect(rows).toHaveCount(2);
+});
+
+test("legacy exercise links open the selected exercise in the archive", async ({
+  page,
+  request,
+}) => {
+  const response = await request.post("/api/v1/exercises", { data: { name: "Reverse fly" } });
+  expect(response.ok()).toBeTruthy();
+  const { id } = await response.json();
+  await page.goto("/?exercise=" + id);
+  await expect(page).toHaveURL("/exercises?exercise=" + id);
+  await expect(page.getByRole("heading", { name: "Reverse fly" })).toBeVisible();
 });
