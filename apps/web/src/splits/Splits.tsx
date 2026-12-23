@@ -100,6 +100,7 @@ export function Splits() {
                 Delete split
               </button>
               <dialog
+                key={id}
                 ref={confirmDelete}
                 className="panel m-auto w-full max-w-md p-6 backdrop:bg-slate-900/40"
                 aria-labelledby="delete-title"

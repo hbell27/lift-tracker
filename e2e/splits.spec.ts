@@ -80,3 +80,28 @@ test("adds existing exercises to a new split, drags rows and confirms deletion",
   await expect(page.getByLabel("Split name")).toHaveValue("");
   await expect(rows).toHaveCount(0);
 });
+
+test("dismisses deletion when another tab changes the current split", async ({
+  page,
+  context,
+  request,
+}) => {
+  for (const name of ["Upper", "Lower"]) {
+    const response = await request.post("/api/v1/splits", { data: { action: "create", name } });
+    expect(response.ok()).toBeTruthy();
+  }
+  await page.goto("/");
+  await page.getByRole("button", { name: "Delete split" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Delete Lower?");
+
+  const other = await context.newPage();
+  await other.goto("/");
+  await other.getByLabel("Saved splits").selectOption({ label: "Upper" });
+  await expect(other.getByLabel("Split name")).toHaveValue("Upper");
+
+  // Headless Chromium keeps both tabs visible.
+  await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByLabel("Split name")).toHaveValue("Upper");
+  await expect(dialog).toBeHidden();
+});
